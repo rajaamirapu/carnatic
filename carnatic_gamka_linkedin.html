@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Carnatic Gamkas — LinkedIn Post</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #f3f2ef;
+    min-height: 100vh;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 32px 16px 64px;
+  }
+
+  .card {
+    background: #fff;
+    border-radius: 8px;
+    border: 1px solid #e0dfdc;
+    width: 100%;
+    max-width: 620px;
+    overflow: hidden;
+  }
+
+  /* ── Header ── */
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 16px 0;
+  }
+  .avatar {
+    width: 48px; height: 48px; border-radius: 50%;
+    background: linear-gradient(135deg, #d87040 0%, #9b4f1a 100%);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 700; color: #fff; flex-shrink: 0;
+  }
+  .meta { flex: 1; }
+  .meta-name { font-size: 14px; font-weight: 600; color: #000; line-height: 1.3; }
+  .meta-title { font-size: 12px; color: #666; line-height: 1.4; }
+  .meta-time  { font-size: 12px; color: #666; }
+  .follow-btn {
+    font-size: 14px; font-weight: 600; color: #0a66c2;
+    background: none; border: none; cursor: pointer; padding: 0 4px;
+    white-space: nowrap;
+  }
+
+  /* ── Post body ── */
+  .body { padding: 12px 16px 0; }
+  .post-text {
+    font-size: 14px; color: #000; line-height: 1.6;
+    white-space: pre-wrap;
+  }
+  .post-text strong { font-weight: 700; }
+  .post-text .hashtag { color: #0a66c2; }
+  .see-more { color: #666; font-size: 14px; cursor: pointer; }
+
+  /* ── Viz block ── */
+  .viz-block {
+    margin: 14px 0 0;
+    border: 1px solid #e0dfdc;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .viz-header {
+    background: #f9f7f5;
+    padding: 10px 14px 8px;
+    border-bottom: 1px solid #e0dfdc;
+  }
+  .viz-header h3 {
+    font-size: 13px; font-weight: 700; color: #000; margin-bottom: 2px;
+  }
+  .viz-header p {
+    font-size: 12px; color: #666;
+  }
+  .viz-inner { padding: 14px; }
+
+  /* legend */
+  .legend {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 10px;
+  }
+  .legend-phrase { font-size: 12px; color: #555; }
+  .legend-phrase span { font-weight: 600; color: #000; }
+  .legend-items { display: flex; gap: 14px; font-size: 11px; color: #555; }
+  .legend-dot {
+    display: inline-flex; align-items: center; gap: 5px;
+  }
+
+  /* canvas */
+  #chartWrap {
+    position: relative; width: 100%; height: 240px;
+    border: 1px solid #e0dfdc; border-radius: 5px; overflow: hidden;
+    background: #fff;
+  }
+  #pitchCanvas { position: absolute; top: 0; left: 0; }
+
+  /* gamka cards */
+  .gamka-row {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px;
+  }
+  .gamka-card {
+    background: #f9f7f5; border-radius: 5px;
+    padding: 8px 10px; font-size: 12px;
+  }
+  .gamka-card .gc-label { color: #666; margin-bottom: 2px; display: flex; align-items: center; gap: 5px; }
+  .gamka-card .gc-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+  .gamka-card .gc-name { font-size: 12px; font-weight: 600; color: #000; }
+
+  .gamka-desc {
+    font-size: 11.5px; color: #555; margin-top: 8px; line-height: 1.55; min-height: 32px;
+  }
+
+  /* controls */
+  .controls {
+    display: flex; align-items: center; gap: 10px; margin-top: 10px;
+  }
+  .play-btn {
+    font-size: 12px; font-weight: 600; color: #fff;
+    background: #0a66c2; border: none; border-radius: 16px;
+    padding: 6px 14px; cursor: pointer; white-space: nowrap; flex-shrink: 0;
+  }
+  .play-btn:hover { background: #004182; }
+  .speed-row { display: flex; align-items: center; gap: 6px; flex: 1; }
+  .speed-row label { font-size: 11px; color: #666; white-space: nowrap; }
+  .speed-row input[type=range] { flex: 1; accent-color: #0a66c2; }
+  .speed-out { font-size: 11px; color: #666; min-width: 22px; }
+
+  /* ── Reaction bar ── */
+  .reaction-bar {
+    border-top: 1px solid #e0dfdc;
+    margin: 14px 16px 0;
+    padding: 4px 0 2px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .reactions { font-size: 12px; color: #666; display: flex; align-items: center; gap: 4px; }
+  .reaction-icons { display: flex; }
+  .ri { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid #fff;
+        display: flex; align-items: center; justify-content: center; font-size: 10px; margin-left: -4px; }
+  .ri:first-child { margin-left: 0; }
+  .ri-like { background: #0a66c2; }
+  .ri-love { background: #e74c3c; }
+  .ri-insightful { background: #e8a700; }
+
+  .comment-count { font-size: 12px; color: #666; }
+
+  /* action row */
+  .action-row {
+    display: flex; justify-content: space-around;
+    border-top: 1px solid #e0dfdc;
+    margin: 0 4px; padding: 2px 0 4px;
+  }
+  .action-btn {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 13px; font-weight: 600; color: #666;
+    background: none; border: none; cursor: pointer;
+    padding: 8px 12px; border-radius: 4px;
+  }
+  .action-btn:hover { background: #f3f2ef; color: #000; }
+  .action-icon { font-size: 16px; }
+
+  /* ── Gamka reference ── */
+  .ref-block {
+    background: #f9f7f5;
+    border-top: 1px solid #e0dfdc;
+    padding: 14px 16px;
+  }
+  .ref-block h4 { font-size: 13px; font-weight: 700; color: #000; margin-bottom: 10px; }
+  .ref-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .ref-item {
+    background: #fff; border: 1px solid #e0dfdc;
+    border-radius: 5px; padding: 8px 10px;
+  }
+  .ref-name { font-size: 12px; font-weight: 700; color: #000; margin-bottom: 2px; }
+  .ref-desc { font-size: 11px; color: #555; line-height: 1.45; }
+
+  @media (max-width: 480px) {
+    .ref-grid { grid-template-columns: 1fr; }
+    .gamka-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+
+  <!-- Header -->
+  
+  <!-- Post text -->
+  <div class="body">
+    <div class="post-text">Two singers. Same note. Completely different music.
+
+That's the magic of <strong>gamkas</strong> in Carnatic classical music — the ornamental inflections that define not just <em>which</em> note is sung, but <em>how</em> it lives and breathes.
+
+I've been exploring this through pitch visualisation. The chart below tracks two vocalists singing a single phrase — <strong>Sa · Pa · SA</strong> — and the difference is striking.
+
+On the held <strong>Sa</strong>: one vocalist uses a slow, wide oscillation. The other uses a faster, tighter vibration. Same pitch. Entirely different character.
+
+On the ascent to <strong>SA</strong>: one vocalist dips fractionally below the note before landing (a technique called <em>Nokku</em>). The other rises cleanly. One word, two dialects.
+
+The five core gamkas tell a lot of this story:
+
+→ <strong>Kampita</strong> — rhythmic oscillation around a note (not vibrato — more deliberate, more raga-specific)
+→ <strong>Jaru</strong> — a glide between notes, from decisive to languid depending on context
+→ <strong>Nokku</strong> — a stress or press into a note, often with a momentary dip before landing
+→ <strong>Spurita</strong> — a light grace-note flick that gives a note its initial character
+→ <strong>Ravai</strong> — a slow, broad swelling oscillation for sustained passages
+
+Different schools (bani) have their own gamaka signatures: Semmangudi bani is rich and dense; GNB bani is precise and rhythmically fleet; the Mysore court tradition is languid and lyrical.
+
+The shapes in this chart are essentially a musical DNA test. You can identify a singer's lineage from the curve alone.
+
+Hit play on the chart below 👇</div>
+
+    <!-- Visualization -->
+    <div class="viz-block">
+      <div class="viz-header">
+        <h3>Pitch curve analysis — phrase: Sa · Pa · SA</h3>
+        <p>Two vocalists, same phrase, different gamaka schools — animated pitch over time</p>
+      </div>
+      <div class="viz-inner">
+
+        <div class="legend">
+          <span class="legend-phrase">Phrase: <span>Sa · Pa · SA</span></span>
+          <div class="legend-items">
+            <span class="legend-dot">
+              <svg width="22" height="4"><line x1="0" y1="2" x2="22" y2="2" stroke="#0a66c2" stroke-width="2.5"/></svg>
+              Vocalist A
+            </span>
+            <span class="legend-dot">
+              <svg width="22" height="4"><line x1="0" y1="2" x2="22" y2="2" stroke="#D85A30" stroke-width="2.5" stroke-dasharray="7,4"/></svg>
+              Vocalist B
+            </span>
+          </div>
+        </div>
+
+        <div id="chartWrap">
+          <canvas id="pitchCanvas"></canvas>
+        </div>
+
+        <div class="gamka-row">
+          <div class="gamka-card">
+            <div class="gc-label"><span class="gc-dot" style="background:#0a66c2;"></span> Vocalist A</div>
+            <div class="gc-name" id="gamkaA">—</div>
+          </div>
+          <div class="gamka-card">
+            <div class="gc-label"><span class="gc-dot" style="background:#D85A30;"></span> Vocalist B</div>
+            <div class="gc-name" id="gamkaB">—</div>
+          </div>
+        </div>
+        <div class="gamka-desc" id="gamkaDesc">Press play to observe how each vocalist ornaments the phrase.</div>
+
+        <div class="controls">
+          <button class="play-btn" id="playBtn" onclick="pcToggle()">▶ Play</button>
+          <div class="speed-row">
+            <label>Speed</label>
+            <input type="range" id="speedSlider" min="1" max="5" step="1" value="2"
+              oninput="document.getElementById('speedOut').textContent=this.value+'×'" />
+            <span class="speed-out" id="speedOut">2×</span>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Hashtags -->
+  
+  <!-- Action row -->
+  
+  <!-- Gamka reference panel -->
+  <div class="ref-block">
+    <h4>Gamka quick reference</h4>
+    <div class="ref-grid">
+      <div class="ref-item">
+        <div class="ref-name">Kampita</div>
+        <div class="ref-desc">Rhythmic oscillation around a note — raga-specific speed and depth, not generic vibrato.</div>
+      </div>
+      <div class="ref-item">
+        <div class="ref-name">Jaru</div>
+        <div class="ref-desc">Continuous glide between notes — can be decisive or languid depending on raga and mood.</div>
+      </div>
+      <div class="ref-item">
+        <div class="ref-name">Nokku</div>
+        <div class="ref-desc">A stress or press into a note, often with a momentary dip just before landing on the pitch.</div>
+      </div>
+      <div class="ref-item">
+        <div class="ref-name">Spurita</div>
+        <div class="ref-desc">A light grace-note flick from the adjacent lower svara — gives the note its initial character.</div>
+      </div>
+      <div class="ref-item">
+        <div class="ref-name">Ravai</div>
+        <div class="ref-desc">Slow, broad swelling oscillation used on sustained notes in slow-tempo passages.</div>
+      </div>
+      <div class="ref-item">
+        <div class="ref-name">Bani (school)</div>
+        <div class="ref-desc">Semmangudi: rich &amp; dense. GNB: precise &amp; fleet. Mysore: languid &amp; lyrical.</div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /card -->
+
+<script>
+(function () {
+  const canvas = document.getElementById('pitchCanvas');
+  const ctx = canvas.getContext('2d');
+
+  const SA = 0.14, PA = 0.565, SAhi = 0.90;
+  const SAMPLES = 900;
+  const pitchData = [];
+
+  function ss(t) { return t * t * (3 - 2 * t); }
+
+  for (let i = 0; i < SAMPLES; i++) {
+    const t = i / (SAMPLES - 1);
+    let pA, pB;
+    if (t < 0.20) {
+      const lt = t / 0.20, e = Math.min(1, lt * 10);
+      pA = SA  + 0.032 * Math.sin(2*Math.PI*3.5*lt) * e;
+      pB = SA  + 0.019 * Math.sin(2*Math.PI*5.8*lt+0.4) * e;
+    } else if (t < 0.35) {
+      const lt = (t-0.20)/0.15, base = SA + ss(lt)*(PA-SA), tr = 1-lt;
+      pA = base + 0.013*Math.sin(2*Math.PI*2.5*lt)*tr;
+      pB = base + 0.008*Math.sin(2*Math.PI*3.2*lt)*tr;
+    } else if (t < 0.60) {
+      const lt = (t-0.35)/0.25;
+      pA = PA + 0.040*Math.sin(2*Math.PI*4.0*lt);
+      pB = PA + 0.024*Math.sin(2*Math.PI*6.8*lt+0.6);
+    } else if (t < 0.75) {
+      const lt = (t-0.60)/0.15, base = PA + ss(lt)*(SAhi-PA);
+      const nk = lt < 0.17 ? -0.050*Math.sin(Math.PI*lt/0.17) : 0;
+      pA = base + 0.016*Math.sin(2*Math.PI*2.0*lt)*(1-lt);
+      pB = base + nk + 0.010*Math.sin(2*Math.PI*3.0*lt);
+    } else {
+      const lt = (t-0.75)/0.25;
+      pA = SAhi + 0.028*Math.sin(2*Math.PI*3.0*lt)*lt;
+      pB = SAhi + 0.046*Math.sin(2*Math.PI*5.2*lt);
+    }
+    pitchData.push({ t, pA, pB });
+  }
+
+  const segs = [
+    { from:0, to:0.20, nA:'Kampita — slow, wide vibrato', nB:'Kampita — fast, tight vibrato',
+      desc:'Sa is held. Vocalist A uses a slower, broader kampita; Vocalist B uses a faster, more compact oscillation. Same note — entirely different character.' },
+    { from:0.20, to:0.35, nA:'Meend — gentle glide', nB:'Meend — firm, direct glide',
+      desc:'Gliding from Sa to Pa. Vocalist A curves smoothly with residual oscillation fading. Vocalist B moves more directly with minimal ornamentation on the approach.' },
+    { from:0.35, to:0.60, nA:'Kampita — expansive and deep', nB:'Kampita — rapid and controlled',
+      desc:'Pa is held. A\'s kampita is wide and expressive; B\'s is tighter with higher frequency. This is the signature difference between two schools of singing.' },
+    { from:0.60, to:0.75, nA:'Jaru — smooth ascent to SA', nB:'Nokku + Jaru — grace note dip',
+      desc:'Ascending to upper SA. Vocalist B inserts a Nokku — a deliberate momentary dip below the target before landing. Vocalist A ascends cleanly.' },
+    { from:0.75, to:1.01, nA:'Kampita — builds from silence', nB:'Kampita — full amplitude at once',
+      desc:'Upper SA is sustained. Vocalist A\'s oscillation grows gradually (dhruva-style). Vocalist B enters with full kampita immediately.' }
+  ];
+
+  const PAD = { t: 24, r: 16, b: 26, l: 46 };
+
+  function resize() {
+    const dpr = window.devicePixelRatio || 1;
+    const w = canvas.parentElement.offsetWidth;
+    const h = canvas.parentElement.offsetHeight;
+    canvas.width  = w * dpr; canvas.height = h * dpr;
+    canvas.style.width  = w + 'px'; canvas.style.height = h + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function pY(p, H) { return PAD.t + (1.05 - p) * (H - PAD.t - PAD.b); }
+  function tX(t, W) { return PAD.l + t * (W - PAD.l - PAD.r); }
+
+  function draw(curT) {
+    const W = canvas.width  / (window.devicePixelRatio||1);
+    const H = canvas.height / (window.devicePixelRatio||1);
+    ctx.clearRect(0, 0, W, H);
+
+    const gridC = 'rgba(0,0,0,0.09)';
+    const lblC  = 'rgba(0,0,0,0.42)';
+    const bandC = 'rgba(0,0,0,0.025)';
+    const divC  = 'rgba(0,0,0,0.06)';
+
+    [[0,0.20],[0.35,0.60],[0.75,1.00]].forEach(([f,to]) => {
+      ctx.fillStyle = bandC;
+      ctx.fillRect(tX(f,W), PAD.t, tX(to,W)-tX(f,W), H-PAD.t-PAD.b);
+    });
+
+    [0.20,0.35,0.60,0.75].forEach(st => {
+      ctx.strokeStyle = divC; ctx.lineWidth = 1; ctx.setLineDash([]);
+      ctx.beginPath(); ctx.moveTo(tX(st,W),PAD.t); ctx.lineTo(tX(st,W),H-PAD.b); ctx.stroke();
+    });
+
+    ctx.font = '500 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    [{p:SA,label:'Sa'},{p:PA,label:'Pa'},{p:SAhi,label:'SA'}].forEach(n => {
+      const y = pY(n.p, H);
+      ctx.setLineDash([4,4]); ctx.strokeStyle = gridC; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(PAD.l,y); ctx.lineTo(W-PAD.r,y); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = lblC; ctx.textAlign = 'right';
+      ctx.fillText(n.label, PAD.l-6, y+4);
+    });
+
+    ctx.font = '10px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+    ctx.textAlign = 'center';
+    [{t:0.10,text:'Sa'},{t:0.275,text:'→'},{t:0.475,text:'Pa'},{t:0.675,text:'→'},{t:0.875,text:'SA'}].forEach(s => {
+      ctx.fillStyle = lblC; ctx.fillText(s.text, tX(s.t,W), H-6);
+    });
+
+    let endIdx = pitchData.findIndex(d => d.t > curT);
+    if (endIdx === -1) endIdx = pitchData.length;
+    const vis = pitchData.slice(0, endIdx+1);
+
+    if (vis.length > 1) {
+      ctx.lineJoin = 'round';
+      // Vocalist A
+      ctx.beginPath(); ctx.strokeStyle = '#0a66c2'; ctx.lineWidth = 2.5; ctx.setLineDash([]);
+      vis.forEach((d,i) => { const x=tX(d.t,W),y=pY(d.pA,H); i===0?ctx.moveTo(x,y):ctx.lineTo(x,y); });
+      ctx.stroke();
+      // Vocalist B
+      ctx.beginPath(); ctx.strokeStyle = '#D85A30'; ctx.lineWidth = 2.5; ctx.setLineDash([8,4]);
+      vis.forEach((d,i) => { const x=tX(d.t,W),y=pY(d.pB,H); i===0?ctx.moveTo(x,y):ctx.lineTo(x,y); });
+      ctx.stroke(); ctx.setLineDash([]);
+      // Dots
+      const last = vis[vis.length-1];
+      [[last.pA,'#0a66c2'],[last.pB,'#D85A30']].forEach(([p,col]) => {
+        ctx.beginPath(); ctx.fillStyle=col;
+        ctx.arc(tX(last.t,W), pY(p,H), 4, 0, Math.PI*2); ctx.fill();
+      });
+    }
+
+    if (curT > 0 && curT < 1) {
+      const cx = tX(curT,W);
+      ctx.strokeStyle = 'rgba(0,0,0,0.15)'; ctx.lineWidth=1; ctx.setLineDash([3,3]);
+      ctx.beginPath(); ctx.moveTo(cx,PAD.t); ctx.lineTo(cx,H-PAD.b); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+  }
+
+  function updateInfo(t) {
+    const seg = segs.find(s => t >= s.from && t < s.to) || segs[segs.length-1];
+    document.getElementById('gamkaA').textContent = seg.nA;
+    document.getElementById('gamkaB').textContent = seg.nB;
+    document.getElementById('gamkaDesc').textContent = seg.desc;
+  }
+
+  let playing=false, curT=0, lastTS=null;
+
+  function frame(ts) {
+    if (!playing) return;
+    if (lastTS !== null) {
+      const spd = parseInt(document.getElementById('speedSlider').value)||2;
+      curT += (ts-lastTS)/1000 * 0.088 * spd;
+    }
+    lastTS = ts;
+    if (curT >= 1) { curT=1; playing=false; document.getElementById('playBtn').textContent='↺ Replay'; }
+    draw(curT); updateInfo(curT);
+    if (playing) requestAnimationFrame(frame);
+  }
+
+  window.pcToggle = function () {
+    if (curT >= 1) { curT=0; draw(0); }
+    playing = !playing;
+    document.getElementById('playBtn').textContent = playing ? '⏸ Pause' : '▶ Play';
+    if (playing) { lastTS=null; requestAnimationFrame(frame); }
+  };
+
+  resize(); draw(0);
+  window.addEventListener('resize', () => { resize(); draw(curT); });
+})();
+</script>
+</body>
+</html>
